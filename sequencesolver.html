@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sequence Solver</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#a2d2ff,#ffc8dd);
+  margin:0;
+  padding:20px;
+}
+.container{
+  max-width:700px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.15);
+}
+h1{
+  text-align:center;
+  color:#3a5a98;
+}
+label{
+  display:block;
+  margin-top:12px;
+  font-weight:bold;
+}
+input, select{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+button{
+  margin-top:20px;
+  width:100%;
+  padding:12px;
+  font-size:16px;
+  font-weight:bold;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(90deg,#a2d2ff,#ffc8dd);
+  color:white;
+}
+.result{
+  margin-top:20px;
+  background:#f7f9ff;
+  padding:15px;
+  border-left:6px solid #a2d2ff;
+  border-radius:10px;
+  white-space:pre-wrap;
+  line-height:1.6;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Sequence Solver</h1>
+
+<label>Sequence Type</label>
+<select id="type">
+  <option value="arith">Arithmetic</option>
+  <option value="geo">Geometric</option>
+</select>
+
+<label>First Term (a₁)</label>
+<input id="a1">
+
+<label>Common Difference / Ratio (d or r)</label>
+<input id="dr">
+
+<label>Number of Terms (n)</label>
+<input id="n">
+
+<label>Last Term (aₙ)</label>
+<input id="an">
+
+<label>Sum (Sₙ)</label>
+<input id="sn">
+
+<button onclick="solve()">Solve</button>
+
+<div class="result" id="result">
+Enter the given values. You may leave the last term and sum blank.
+</div>
+</div>
+
+<script>
+function getNum(id){
+  var v = document.getElementById(id).value;
+  if(v==="") return null;
+  return Number(v);
+}
+
+function solve(){
+  var type = document.getElementById("type").value;
+  var a1 = getNum("a1");
+  var d  = getNum("dr");
+  var n  = getNum("n");
+  var an = getNum("an");
+  var sn = getNum("sn");
+
+  var out = "";
+
+  if(type === "arith"){
+    out += "Arithmetic Sequence\n\n";
+
+    // a1, d, n given
+    if(a1!==null && d!==null && n!==null){
+      an = a1 + (n-1)*d;
+      sn = n/2*(a1 + an);
+
+      out += "Finding the nth term:\n";
+      out += "aₙ = a₁ + (n − 1)d\n";
+      out += "aₙ = " + an + "\n\n";
+
+      out += "Finding the sum of the sequence:\n";
+      out += "Sₙ = n/2(a₁ + aₙ)\n";
+      out += "Sₙ = " + sn;
+    }
+
+    // find d
+    else if(a1!==null && an!==null && n!==null){
+      d = (an - a1)/(n-1);
+      out += "Finding the common difference:\n";
+      out += "d = (aₙ − a₁)/(n − 1)\n";
+      out += "d = " + d;
+    }
+
+    // find a1
+    else if(an!==null && d!==null && n!==null){
+      a1 = an - (n-1)*d;
+      out += "Finding the first term:\n";
+      out += "a₁ = aₙ − (n − 1)d\n";
+      out += "a₁ = " + a1;
+    }
+
+    // find n
+    else if(a1!==null && an!==null && d!==null){
+      n = (an - a1)/d + 1;
+      out += "Finding the number of terms:\n";
+      out += "n = (aₙ − a₁)/d + 1\n";
+      out += "n = " + n;
+    }
+
+    else{
+      out += "Not enough information to solve.";
+    }
+  }
+
+  else if(type === "geo"){
+    out += "Geometric Sequence\n\n";
+
+    // a1, r, n given
+    if(a1!==null && d!==null && n!==null){
+      an = a1 * Math.pow(d, n-1);
+
+      out += "Finding the nth term:\n";
+      out += "aₙ = a₁rⁿ⁻¹\n";
+      out += "aₙ = " + an + "\n\n";
+
+      if(d !== 1){
+        sn = a1 * (1 - Math.pow(d, n))/(1 - d);
+        out += "Finding the sum of the sequence:\n";
+        out += "Sₙ = a₁(1 − rⁿ)/(1 − r)\n";
+        out += "Sₙ = " + sn;
+      }
+    }
+
+    // find r
+    else if(a1!==null && an!==null && n!==null){
+      d = Math.pow(an/a1, 1/(n-1));
+      out += "Finding the common ratio:\n";
+      out += "r = ⁿ√(aₙ/a₁)\n";
+      out += "r = " + d;
+    }
+
+    // find a1
+    else if(an!==null && d!==null && n!==null){
+      a1 = an/Math.pow(d, n-1);
+      out += "Finding the first term:\n";
+      out += "a₁ = aₙ/rⁿ⁻¹\n";
+      out += "a₁ = " + a1;
+    }
+
+    // find n
+    else if(a1!==null && an!==null && d!==null){
+      n = Math.log(an/a1)/Math.log(d) + 1;
+      out += "Finding the number of terms:\n";
+      out += "n = log(aₙ/a₁)/log(r) + 1\n";
+      out += "n = " + n;
+    }
+
+    else{
+      out += "Not enough information to solve.";
+    }
+  }
+
+  document.getElementById("result").textContent = out;
+}
+</script>
+
+</body>
+</html>
